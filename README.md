@@ -1,5 +1,10 @@
 # Herdr Chromatic Spaces
 
+
+
+https://github.com/user-attachments/assets/3d87dc3d-2317-404d-8b13-8a2bb62bf0a0
+
+
 Keep your head space organised by dynamically themeing the Herdr UI colour theme based on the currently focused space.
 
 A Herdr plugin that gives every Space a persistent and configurable **colour** identity,
