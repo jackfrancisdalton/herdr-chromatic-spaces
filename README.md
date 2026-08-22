@@ -1,21 +1,11 @@
 # Herdr Chromatic Spaces
 
-A Herdr plugin that gives every Space a persistent **colour** identity,
+Keep your head space organised by dynamically themeing the Herdr UI colour theme based on the currently focused space.
+
+A Herdr plugin that gives every Space a persistent and configurable **colour** identity,
 shown as a coloured dot in the sidebar, propagated to the Agents that live in that
 Space, with Agents grouped by Space and Herdr's own chrome optionally tinted when
 you switch Space.
-
-A Space's identity is **one colour**. The sidebar dot and the chrome tint are both
-derived from it — there is nothing else to choose.
-
-Verified against **herdr 0.8.0 (protocol 19)** on macOS.
-
-The plugin keeps two visual systems strictly separate:
-
-| Question | Signal |
-|---|---|
-| **Which workflow is this?** | coloured dot + accent/tint |
-| **What needs attention?** | Herdr's own green/yellow/red Agent status |
 
 Herdr's semantic status colours (`red`, `green`, `yellow`, `peach`) and its
 `text` / `subtext0` slots are **never written**. A blue Website Space still shows
