@@ -1,0 +1,195 @@
+id = "jackfrancisdalton.chromatic-spaces"
+name = "Chromatic Spaces"
+version = "1.0.0"
+# 0.8.0 (protocol 19) is the version whose API schema was verified for every call
+# this plugin makes. `agent.view.set/clear`, `client.window_title.set/clear`,
+# `workspace.report_metadata` and `pane.report_metadata` were all confirmed live
+# against 0.8.0; earlier versions were not tested.
+min_herdr_version = "0.8.0"
+platforms = ["macos", "linux"]
+description = "Per-space emoji + colour identity: sidebar emoji, agent-row inheritance, space-grouped agent view, and an optional subtle UI tint on space switch."
+
+# Every command is invoked through /bin/sh so $HERDR_PLUGIN_ROOT expands: pane
+# entrypoints run with the pane's cwd, not the plugin root. Herdr also gives
+# plugin commands a minimal PATH, so the interpreter is an absolute path
+# (/usr/bin/python3 is the macOS system Python; the plugin is stdlib-only and
+# needs no packages).
+
+# Republish everything from durable state after session restore: Herdr's
+# workspace/pane metadata does not survive a server restart, but the plugin's
+# state file does. Idempotent.
+[[startup]]
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" reconcile"]
+
+# --- events ---------------------------------------------------------------
+# Only events with real work attached are hooked, so Herdr does not spawn a
+# process for churn it cannot act on. pane.created is deliberately absent (no
+# agent exists yet -- pane.agent_detected covers it) and so is pane.closed
+# (Herdr drops pane metadata with the pane).
+
+[[events]]
+on = "workspace.focused"
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" event workspace.focused"]
+
+[[events]]
+on = "workspace.created"
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" event workspace.created"]
+
+[[events]]
+on = "workspace.renamed"
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" event workspace.renamed"]
+
+[[events]]
+on = "workspace.closed"
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" event workspace.closed"]
+
+[[events]]
+on = "pane.moved"
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" event pane.moved"]
+
+[[events]]
+on = "pane.agent_detected"
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" event pane.agent_detected"]
+
+# --- panes ----------------------------------------------------------------
+
+[[panes]]
+id = "picker"
+title = "Chromatic Spaces"
+placement = "popup"
+width = 62
+height = 20
+description = "Pick the emoji and colour for a space."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" picker"]
+
+[[panes]]
+id = "board"
+title = "Workspace Agent Board"
+# popup, not overlay: herdr only accepts width/height for popup placement
+# (`invalid_plugin_pane_size` otherwise -- verified on 0.8.0).
+placement = "popup"
+width = "80%"
+height = "80%"
+description = "Collapsible per-space agent groups (read-only, real Herdr agent state)."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" board"]
+
+# --- actions --------------------------------------------------------------
+
+[[actions]]
+id = "set-identity"
+title = "Chromatic Spaces: Set Chromatic Spaces"
+contexts = ["workspace", "pane"]
+description = "Open the emoji/colour picker for the current space."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" set-identity"]
+
+[[actions]]
+id = "auto-assign"
+title = "Chromatic Spaces: Auto Assign Identity"
+contexts = ["global", "workspace"]
+description = "Give every space without an identity a default emoji and colour."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" auto-assign"]
+
+[[actions]]
+id = "tint-enable"
+title = "Chromatic Spaces: Enable Workspace Tint"
+contexts = ["global", "workspace"]
+description = "Tint Herdr's chrome with the focused space's colour on every switch."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" tint-enable"]
+
+[[actions]]
+id = "tint-disable"
+title = "Chromatic Spaces: Disable Workspace Tint"
+contexts = ["global", "workspace"]
+description = "Stop tinting and restore the original theme values."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" tint-disable"]
+
+[[actions]]
+id = "theme-restore"
+title = "Chromatic Spaces: Restore Original Theme"
+contexts = ["global", "workspace"]
+description = "Restore the exact theme values that were present before tinting."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" theme-restore"]
+
+[[actions]]
+id = "show-all-agents"
+title = "Chromatic Spaces: Show All Agents"
+contexts = ["global", "workspace"]
+description = "Agent view: all spaces, grouped and ordered by space."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" view all"]
+
+[[actions]]
+id = "show-current-space-agents"
+title = "Chromatic Spaces: Show Current Space Agents"
+contexts = ["global", "workspace"]
+description = "Agent view: only agents in the focused space."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" view current"]
+
+[[actions]]
+id = "open-agent-board"
+title = "Chromatic Spaces: Open Agent Board"
+contexts = ["global", "workspace"]
+description = "Open the collapsible Workspace Agent Board."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" board-open"]
+
+[[actions]]
+id = "install"
+title = "Chromatic Spaces: Install Sidebar Tokens + Agent View"
+contexts = ["global", "workspace"]
+description = "Merge the plugin's sidebar tokens into config.toml and install the agent view."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" install"]
+
+[[actions]]
+id = "intensity-subtle"
+title = "Space Tint: Subtle"
+contexts = ["global", "workspace"]
+description = "Barely-there tint; accent only on borders and highlights."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" intensity subtle"]
+
+[[actions]]
+id = "intensity-medium"
+title = "Space Tint: Medium"
+contexts = ["global", "workspace"]
+description = "Clearly tinted chrome plus coloured borders/separators."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" intensity medium"]
+
+[[actions]]
+id = "intensity-bold"
+title = "Space Tint: Bold"
+contexts = ["global", "workspace"]
+description = "Unmistakable Space colour across all Herdr surfaces."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" intensity bold"]
+
+[[actions]]
+id = "preview-tint"
+title = "Chromatic Spaces: Preview Tint Intensities"
+contexts = ["global", "workspace"]
+description = "Print the generated surface colours for each intensity as swatches."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" preview"]
+
+[[actions]]
+id = "bind-picker-key"
+title = "Chromatic Spaces: Bind Picker Key (prefix+i)"
+contexts = ["global", "workspace"]
+description = "Add a [[keys.command]] binding for the identity picker (default prefix+i)."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" keybind-install"]
+
+[[actions]]
+id = "unbind-picker-key"
+title = "Chromatic Spaces: Unbind Picker Key"
+contexts = ["global", "workspace"]
+description = "Remove the keybinding this plugin added for the picker."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" keybind-remove"]
+
+[[actions]]
+id = "doctor"
+title = "Chromatic Spaces: Doctor"
+contexts = ["global", "workspace"]
+description = "Diagnose plugin, config, metadata, view and theme state."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" doctor"]
+
+[[actions]]
+id = "uninstall"
+title = "Chromatic Spaces: Restore Config (pre-unlink cleanup)"
+contexts = ["global", "workspace"]
+description = "Restore theme + sidebar config, clear the agent view, metadata and window title."
+command = ["/bin/sh", "-c", "exec /usr/bin/python3 \"$HERDR_PLUGIN_ROOT/src/main.py\" uninstall"]
