@@ -86,8 +86,8 @@ def invocation_context():
 
 DEFAULT_SETTINGS = {
     # Glyph drawn in the Space's colour in the sidebar. Change it if it reads too
-    # close to Herdr's state icon: "\u25c6" diamond, "\u25a0" square, "\u258a" bar.
-    "marker": "\u25cf",
+    # close to Herdr's state icon: "\u25cf" dot, "\u25c6" diamond, "\u258a" bar.
+    "marker": "\u25a0",
     # How strongly the Space colour shows in Herdr's chrome:
     # "subtle" | "medium" | "bold" (see theme.INTENSITY).
     "intensity": "medium",
